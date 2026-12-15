@@ -331,6 +331,7 @@ function renderC() {
     `<tr><th>Total a provisionar</th><td></td><td></td><th class="num">${cop(filas.filter((_, i) => i > 1).reduce((a, f) => a + f[3], 0))}</th><td></td></tr>`;
   // Vista 4 · simulador
   renderSim();
+  renderEF();
 }
 function renderSim() {
   const { T, ventas } = datosTenant();
@@ -349,6 +350,91 @@ function renderSim() {
   $('#simNota').textContent = `Cada día adicional de cobro inmoviliza cerca de ${copM(v1 / 30)} en cartera. Supuestos: el costo variable crece con el volumen y el precio no cambia el costo.`;
 }
 $('#sim').addEventListener('input', renderSim);
+
+
+/* =================== MÓDULO C · ESTADOS FINANCIEROS =================== */
+const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const jit = (m, k, a) => 1 + a * Math.sin(m * 2.3 + k * 1.7 + (tenant === 't1' ? 0 : 4));
+function estadoResultados(m, anio) {
+  const { T, ventas } = datosTenant();
+  const crecAnual = tenant === 't1' ? 1.12 : 1.06;
+  const y = anio === 2026 ? 0 : 1, v = ventas[m] / (y ? crecAnual : 1);
+  const opex = v * (T.mb - T.mo), q = y ? 9 : 0;
+  const costo = -v * (1 - T.mb) * jit(m, 1 + q, .03);
+  const personal = -opex * .55 * jit(m, 2 + q, .04), admin = -opex * .25 * jit(m, 3 + q, .08), comer = -opex * .12 * jit(m, 4 + q, .12);
+  const ub = v + costo, ebitda = ub + personal + admin + comer, dep = -opex * .08;
+  const uo = ebitda + dep, fin = -T.fijos * (y ? .07 : .05) * jit(m, 5 + q, .1), otros = T.fijos * .01 * jit(m, 6 + q, .9);
+  const uai = uo + fin + otros, renta = -Math.max(0, uai) * .35, un = uai + renta;
+  return [
+    ['Ingresos operacionales', v, 'total'], ['Costo de ventas', costo, 'sub'], ['Utilidad bruta', ub, 'total'],
+    ['Gastos de personal', personal, 'sub'], ['Gastos administrativos', admin, 'sub'], ['Gastos de ventas', comer, 'sub'],
+    ['EBITDA', ebitda, 'total'], ['Depreciaciones y amortizaciones', dep, 'sub'], ['Utilidad operacional', uo, 'total'],
+    ['Gastos financieros', fin, 'sub'], ['Otros ingresos', otros, 'sub'], ['Utilidad antes de impuestos', uai, 'total'],
+    ['Impuesto de renta (provisión)', renta, 'sub'], ['Utilidad neta', un, 'total']
+  ];
+}
+function flujoEfectivo(m, anio) {
+  const { T, ventas } = datosTenant();
+  const er = estadoResultados(m, anio), un = er[13][1], dep = -er[7][1];
+  const prev = m > 0 ? ventas[m - 1] : ventas[0] * .97, f = anio === 2026 ? 1 : 1 / (tenant === 't1' ? 1.12 : 1.06);
+  const dv = (ventas[m] - prev) * f;
+  const cartera = -dv * 1.0 * jit(m, 7, .3), invent = -dv * .35 * jit(m, 8, .4), prov = dv * .3 * jit(m, 9, .3) + T.fijos * .02;
+  const imp = -er[12][1] * .9;
+  const fco = un + dep + cartera + invent + prov + imp;
+  const equipos = (m % 3 === 2 ? -T.fijos * .45 : -T.fijos * .05) * f;
+  const fci = equipos;
+  const prestamo = (m === 9 && anio === 2026) ? T.fijos * 1.2 : 0, pagoObl = -T.fijos * .12 * f, divid = m === 2 ? -un * 2 : 0;
+  const fcf = prestamo + pagoObl + divid;
+  const ini = T.caja * (anio === 2026 ? .8 + .02 * m : .6 + .015 * m), neto = fco + fci + fcf;
+  return [
+    ['Utilidad neta', un, 'sub'], ['(+) Depreciaciones y amortizaciones', dep, 'sub'], ['Variación de cartera (clientes)', cartera, 'sub'],
+    ['Variación de inventarios', invent, 'sub'], ['Variación de proveedores', prov, 'sub'], ['Variación de impuestos por pagar', imp, 'sub'],
+    ['Flujo de actividades de operación', fco, 'total'],
+    ['Compra de propiedad, planta y equipo', equipos, 'sub'], ['Flujo de actividades de inversión', fci, 'total'],
+    ['Préstamos recibidos', prestamo, 'sub'], ['Pago de obligaciones financieras', pagoObl, 'sub'], ['Dividendos pagados', divid, 'sub'],
+    ['Flujo de actividades de financiación', fcf, 'total'],
+    ['Variación neta del efectivo', neto, 'total'], ['Efectivo al inicio del periodo', ini, 'sub'], ['Efectivo al final del periodo', ini + neto, 'total']
+  ];
+}
+function tablaEF(el, a, b, labA, labB) {
+  const max = Math.max(...a.map(r => Math.abs(r[1])), ...b.map(r => Math.abs(r[1]))) || 1;
+  const cell = v => `<td class="cell"><span class="db ${v >= 0 ? 'pos' : 'neg'}" style="left:4px;width:${(Math.abs(v) / max * 42).toFixed(1)}%"></span><span>${cop(v)}</span></td>`;
+  el.innerHTML = `<thead><tr><th>Concepto</th><th class="num">${esc(labA)}</th><th class="num">${esc(labB)}</th><th class="num">Variación</th><th class="num" title="Cambio del valor absoluto; el color indica si es favorable">Var. %</th></tr></thead><tbody>` +
+    a.map((r, i) => {
+      const d = r[1] - b[i][1], base = Math.abs(b[i][1]), mismoSigno = Math.sign(r[1]) === Math.sign(b[i][1]) && base > 1;
+      const vp = mismoSigno ? (Math.abs(r[1]) - base) / base : 0, cls = Math.abs(d) < 1 ? '' : d > 0 ? 'up' : 'down';
+      const w = Math.min(60, Math.abs(vp) * 120);
+      return `<tr class="${r[2]}"><td>${esc(r[0])}</td>${cell(r[1])}${cell(b[i][1])}<td class="num">${cop(d)}</td><td class="num"><span class="var ${cls}"><b style="width:${w.toFixed(0)}px"></b>${mismoSigno ? (vp > 0 ? '+' : '') + pct(vp) : (Math.abs(d) < 1 ? '—' : 'cambia de signo')}</span></td></tr>`;
+    }).join('') + '</tbody>';
+}
+function renderEF() {
+  const m = +$('#efPeriodo').value, comp = $('#efComp').value;
+  const [mB, yB] = comp === 'mes' ? (m > 0 ? [m - 1, 2026] : [11, 2025]) : [m, 2025];
+  const labA = `${MESES[m]} 2026`, labB = `${MESES[mB]} ${yB}`;
+  const erA = estadoResultados(m, 2026), erB = estadoResultados(mB, yB), feA = flujoEfectivo(m, 2026), feB = flujoEfectivo(mB, yB);
+  tablaEF($('#tblER'), erA, erB, labA, labB);
+  tablaEF($('#tblFE'), feA, feB, labA, labB);
+  // lectura automática
+  const g = (rows, n) => rows.find(r => r[0] === n)[1];
+  const v = g(erA, 'Ingresos operacionales'), vb = g(erB, 'Ingresos operacionales'), dv = (v - vb) / vb;
+  const mn = g(erA, 'Utilidad neta') / v, mnb = g(erB, 'Utilidad neta') / vb;
+  const gastos = erA.filter(r => r[2] === 'sub' && r[1] < 0).map(r => { const b = g(erB, r[0]); return [r[0], (r[1] - b) / Math.abs(b), r[1] - b]; }).sort((x, y) => x[2] - y[2]);
+  const peor = gastos[0];
+  const fco = g(feA, 'Flujo de actividades de operación'), un = g(erA, 'Utilidad neta');
+  const ajustes = feA.slice(2, 6).sort((x, y) => x[1] - y[1]);
+  const fci = g(feA, 'Flujo de actividades de inversión'), fcf = g(feA, 'Flujo de actividades de financiación');
+  const comparado = comp === 'mes' ? 'el mes anterior' : `${MESES_L[m]} de 2025`;
+  const items = [
+    `Las ventas de ${MESES_L[m]} fueron ${copM(v)}, ${dv >= 0 ? 'un ' + pct(dv) + ' más' : 'un ' + pct(-dv) + ' menos'} que ${comparado}.`,
+    `El margen neto ${mn >= mnb ? 'subió' : 'bajó'} de ${pct(mnb)} a ${pct(mn)}.` + (peor && peor[2] < 0 ? ` El gasto que más presionó el resultado fue «${peor[0].toLowerCase()}», que aumentó ${copM(-peor[2])} (${pct(Math.abs(peor[1]))}).` : ''),
+    fco >= un
+      ? `El flujo de operación (${copM(fco)}) superó la utilidad neta: el negocio está convirtiendo sus ganancias en caja.`
+      : `El flujo de operación (${copM(fco)}) quedó por debajo de la utilidad neta (${copM(un)}). La principal causa es «${ajustes[0][0].toLowerCase()}» (${copM(ajustes[0][1])}): conviene revisarla en la junta.`,
+    `Inversión: ${copM(fci)}. Financiación: ${copM(fcf)}.` + (fcf > 0 ? ' En el mes entró un préstamo; vale la pena confirmar en la junta en qué se usará.' : '')
+  ];
+  $('#efLectura').innerHTML = items.map(t => `<li>${esc(t)}</li>`).join('');
+}
+$('#efPeriodo').onchange = renderEF; $('#efComp').onchange = renderEF;
 
 /* ---------- arranque ---------- */
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if ($('#viabilidad').classList.contains('active')) renderB(); renderC(); }, 150); });

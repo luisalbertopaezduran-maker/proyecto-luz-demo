@@ -39,8 +39,8 @@
 <!-- ================= PROPUESTA ================= -->
 <section id="propuesta" class="view active">
   <div class="hero">
-    <h1>La salud financiera de tu PyME, a la vista cada semana</h1>
-    <p class="lead">Plataforma SaaS + acompañamiento de CFO fraccional. Las facturas se capturan con OCR, pasan solas al software contable en la nube y se convierten en un tablero que responde «¿cómo voy?».</p>
+    <h1>Reportes financieros de nivel directivo para tu PyME, sin digitar una sola factura</h1>
+    <p class="lead">Las facturas entran solas por OCR al software contable en la nube. De ahí salen tableros y estados financieros comparativos con una lectura automática del mes. Una CFO fraccional los interpreta contigo en tus comités y juntas, para decidir sobre operación, inversión y financiación.</p>
     <div class="hero-cta">
       <button class="btn primary" data-goto="ocr">Probar el portal OCR</button>
       <button class="btn" data-goto="viabilidad">Simular una idea de negocio</button>
@@ -52,8 +52,8 @@
   <div class="grid4">
     <article class="card pillar"><h3>A · Captura OCR</h3><p>Se cargan facturas en PDF, foto o XML DIAN. El motor extrae NIT, fecha, número, subtotal, IVA, retenciones y total. La persona revisa y confirma antes de contabilizar.</p></article>
     <article class="card pillar"><h3>B · Termómetro pre-operativo</h3><p>Antes de invertir: punto de equilibrio, TIR, recuperación de la inversión y sensibilidad de la demanda (−30 %, −10 %, +20 %).</p></article>
-    <article class="card pillar"><h3>C · Tablero ejecutivo</h3><p>Cuatro vistas: termómetro del negocio, flujo de caja a 13 semanas, provisión tributaria y simulador en vivo.</p></article>
-    <article class="card pillar"><h3>D · CFO fraccional</h3><p>Una junta mensual de 45 minutos en la que la contadora/CFO interpreta los datos y acuerda decisiones con la gerencia.</p></article>
+    <article class="card pillar"><h3>C · Tablero ejecutivo</h3><p>Termómetro del negocio, caja a 13 semanas, provisión tributaria, simulador en vivo y estados financieros comparativos con una lectura automática del mes.</p></article>
+    <article class="card pillar"><h3>D · CFO fraccional</h3><p>Participamos en los comités y juntas de la empresa: cada mes, 45 minutos con la contadora/CFO para interpretar los resultados y acordar decisiones de operación, inversión y financiación.</p></article>
   </div>
 
   <h2>El problema</h2>
@@ -76,6 +76,24 @@
       <text x="450" y="280" class="sub">Docker / Kubernetes · TLS 1.3 en tránsito · AES-256 en reposo · Habeas Data (Ley 1581 de 2012)</text>
     </svg>
   </figure>
+
+  <h2>Lo que exige el mercado y lo que agrega Proyecto Luz</h2>
+  <p>Las firmas de reportes financieros con BI ya ofrecen estados financieros visuales, análisis con IA y acompañamiento en juntas. Proyecto Luz incorpora ese estándar y le suma automatización y prevención, pensadas para la PyME que todavía no tiene un área financiera.</p>
+  <div class="grid2">
+    <div class="card"><h3>Estándar que incorporamos</h3><ul class="check">
+      <li>Estado de resultados y flujo de efectivo (método indirecto) comparativos, con barras dentro de la tabla</li>
+      <li>Filtros por periodo y por comparativo: mes anterior o mismo mes del año anterior</li>
+      <li>Lectura del mes asistida por IA, validada por el CFO</li>
+      <li>Participación en comités y juntas para interpretar resultados</li>
+    </ul></div>
+    <div class="card accent"><h3>Lo que nos diferencia</h3><ul class="check">
+      <li>Captura OCR y lectura de XML DIAN: los datos llegan sin digitarlos</li>
+      <li>Termómetro pre-operativo para evaluar una inversión antes de hacerla</li>
+      <li>Caja proyectada a 13 semanas con alerta de colchón mínimo</li>
+      <li>Provisión tributaria mensual: IVA, retenciones y renta</li>
+      <li>Simulador «¿y si…?» para usar en vivo durante la junta</li>
+    </ul></div>
+  </div>
 
   <h2>Software contable: por qué en la nube</h2>
   <p>La primera versión contemplaba Helisa. Sus instalaciones tradicionales trabajan con bases locales y no ofrecen una API REST pública, de modo que la automatización dependería de importar archivos a mano. La especificación técnica recomienda un ERP nativo en la nube con API documentada:</p>
@@ -115,7 +133,7 @@
     <li><b>Mes 1–2:</b> autenticación, multi-tenant, carga de documentos y lectura de XML DIAN.</li>
     <li><b>Mes 3–4:</b> OCR para PDF y fotos, revisión humana e integración con la API del ERP.</li>
     <li><b>Mes 5:</b> termómetro pre-operativo con informe en PDF.</li>
-    <li><b>Mes 6–7:</b> ETL y cuatro tableros Power BI Embedded con RLS.</li>
+    <li><b>Mes 6–7:</b> ETL, tableros Power BI Embedded con RLS, estados financieros comparativos y lectura del mes asistida por IA.</li>
     <li><b>Mes 8:</b> pruebas de carga y seguridad, manuales y piloto con 3 a 5 PyMEs.</li>
   </ol>
 </section>
@@ -210,6 +228,7 @@
     <button data-sub="v2">2 · Caja a 13 semanas</button>
     <button data-sub="v3">3 · Impuestos</button>
     <button data-sub="v4">4 · Simulador</button>
+    <button data-sub="v5">5 · Estados financieros</button>
   </nav>
   <div class="subview active" id="v1">
     <div class="kpis" id="kpisC"></div>
@@ -234,6 +253,19 @@
       </form>
       <div><div class="kpis" id="kpisSim"></div><p class="hint" id="simNota"></p></div>
     </div>
+  </div>
+  <div class="subview" id="v5">
+    <div class="filters">
+      <label>Periodo<select id="efPeriodo"><option value="11">Diciembre 2026</option><option value="10">Noviembre 2026</option><option value="9">Octubre 2026</option></select></label>
+      <label>Comparar con<select id="efComp"><option value="mes">Mes anterior</option><option value="anio">Mismo mes del año anterior</option></select></label>
+    </div>
+    <div class="card ia">
+      <h3>Lectura del mes <span class="pill">IA</span></h3>
+      <ul id="efLectura"></ul>
+      <p class="hint">En la demo, esta lectura sale de reglas fijas sobre las cifras. En producción la redacta un modelo de IA y la valida el CFO antes de la junta.</p>
+    </div>
+    <div class="card"><h3>Estado de resultados integral</h3><div class="legend"><span><i style="background:var(--pos)"></i>Ingreso o variación favorable</span><span><i style="background:var(--neg)"></i>Gasto o variación desfavorable</span></div><div class="tblwrap"><table class="tbl ef" id="tblER"></table></div></div>
+    <div class="card"><h3>Flujo de efectivo (método indirecto)</h3><div class="legend"><span><i style="background:var(--pos)"></i>Entrada de efectivo</span><span><i style="background:var(--neg)"></i>Salida de efectivo</span></div><div class="tblwrap"><table class="tbl ef" id="tblFE"></table></div></div>
   </div>
 </section>
 </main>
