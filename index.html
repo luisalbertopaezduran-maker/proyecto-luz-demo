@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Luz · Demo — Plataforma de salud financiera para PyMEs</title>
+<meta name="description" content="Demo funcional de la primera versión de Proyecto Luz: portal OCR, termómetro pre-operativo y tablero ejecutivo para PyMEs.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">◐</span> Proyecto Luz <small>demo v0.1</small></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="propuesta" aria-selected="true">Propuesta</button>
+    <button role="tab" data-view="ocr">A · Portal OCR</button>
+    <button role="tab" data-view="viabilidad">B · Termómetro pre-operativo</button>
+    <button role="tab" data-view="tablero">C · Tablero ejecutivo</button>
+  </nav>
+  <div class="session">
+    <label>Empresa
+      <select id="tenant">
+        <option value="t1">Panadería La Espiga S.A.S.</option>
+        <option value="t2">Taller Mecánico Rueda Libre</option>
+      </select>
+    </label>
+    <label>Rol
+      <select id="rol">
+        <option>Client_Admin</option>
+        <option>CFO_Consultant</option>
+        <option>Client_Viewer</option>
+        <option>SuperAdmin</option>
+      </select>
+    </label>
+  </div>
+</header>
+<div class="banner">Demostración con datos ficticios. Las empresas, cifras y facturas son de ejemplo; no hay conexión real con OCR, ERP ni Power BI.</div>
+
+<main>
+<!-- ================= PROPUESTA ================= -->
+<section id="propuesta" class="view active">
+  <div class="hero">
+    <h1>La salud financiera de tu PyME, a la vista cada semana</h1>
+    <p class="lead">Plataforma SaaS + acompañamiento de CFO fraccional. Las facturas se capturan con OCR, pasan solas al software contable en la nube y se convierten en un tablero que responde «¿cómo voy?».</p>
+    <div class="hero-cta">
+      <button class="btn primary" data-goto="ocr">Probar el portal OCR</button>
+      <button class="btn" data-goto="viabilidad">Simular una idea de negocio</button>
+      <button class="btn" data-goto="tablero">Ver el tablero</button>
+    </div>
+  </div>
+
+  <div class="grid4">
+    <article class="card pillar"><h3>A · Captura OCR</h3><p>Se cargan facturas en PDF, foto o XML DIAN. El motor extrae NIT, fecha, número, subtotal, IVA, retenciones y total. La persona revisa y confirma antes de contabilizar.</p></article>
+    <article class="card pillar"><h3>B · Termómetro pre-operativo</h3><p>Antes de invertir: punto de equilibrio, TIR, recuperación de la inversión y sensibilidad de la demanda (−30 %, −10 %, +20 %).</p></article>
+    <article class="card pillar"><h3>C · Tablero ejecutivo</h3><p>Cuatro vistas: termómetro del negocio, flujo de caja a 13 semanas, provisión tributaria y simulador en vivo.</p></article>
+    <article class="card pillar"><h3>D · CFO fraccional</h3><p>Una junta mensual de 45 minutos en la que la contadora/CFO interpreta los datos y acuerda decisiones con la gerencia.</p></article>
+  </div>
+
+  <h2>El problema</h2>
+  <p>Cerca de la mitad de las empresas nuevas en Colombia cierra en sus primeros dos años, sobre todo por <strong>ceguera financiera</strong>: no saben si ganan o pierden, se quedan sin caja y llevan la contabilidad atrasada. Digitar facturas a mano consume horas y los números llegan tarde para decidir.</p>
+
+  <h2>Arquitectura propuesta</h2>
+  <figure class="card arch">
+    <svg viewBox="0 0 900 300" role="img" aria-labelledby="archT">
+      <title id="archT">Flujo: usuario, portal web, almacenamiento y OCR, revisión humana, API del ERP en la nube, ETL, tablero embebido</title>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+      <g class="node"><rect x="10" y="40" width="150" height="70" rx="10"/><text x="85" y="70">Portal web</text><text x="85" y="90" class="sub">Next.js · JWT/RBAC</text></g>
+      <g class="node"><rect x="200" y="40" width="150" height="70" rx="10"/><text x="275" y="70">Almacenamiento</text><text x="275" y="90" class="sub">S3 / GCS cifrado</text></g>
+      <g class="node"><rect x="390" y="40" width="150" height="70" rx="10"/><text x="465" y="70">Motor OCR</text><text x="465" y="90" class="sub">Textract / Document AI</text></g>
+      <g class="node accent"><rect x="580" y="40" width="150" height="70" rx="10"/><text x="655" y="70">Revisión humana</text><text x="655" y="90" class="sub">confirmar lectura</text></g>
+      <g class="node"><rect x="740" y="160" width="150" height="70" rx="10"/><text x="815" y="190">ERP contable</text><text x="815" y="210" class="sub">nube con API REST</text></g>
+      <g class="node"><rect x="490" y="160" width="190" height="70" rx="10"/><text x="585" y="190">ETL + PostgreSQL</text><text x="585" y="210" class="sub">tablas analíticas por tenant</text></g>
+      <g class="node"><rect x="240" y="160" width="190" height="70" rx="10"/><text x="335" y="190">Power BI Embedded</text><text x="335" y="210" class="sub">RLS por tenant_id</text></g>
+      <g class="node accent"><rect x="10" y="160" width="170" height="70" rx="10"/><text x="95" y="190">Gerencia + CFO</text><text x="95" y="210" class="sub">junta mensual</text></g>
+      <g class="edge"><path d="M160,75 H198" marker-end="url(#ar)"/><path d="M350,75 H388" marker-end="url(#ar)"/><path d="M540,75 H578" marker-end="url(#ar)"/><path d="M730,75 H815 V158" marker-end="url(#ar)"/><path d="M740,195 H682" marker-end="url(#ar)"/><path d="M490,195 H432" marker-end="url(#ar)"/><path d="M240,195 H182" marker-end="url(#ar)"/></g>
+      <text x="450" y="280" class="sub">Docker / Kubernetes · TLS 1.3 en tránsito · AES-256 en reposo · Habeas Data (Ley 1581 de 2012)</text>
+    </svg>
+  </figure>
+
+  <h2>Software contable: por qué en la nube</h2>
+  <p>La primera versión contemplaba Helisa. Sus instalaciones tradicionales trabajan con bases locales y no ofrecen una API REST pública, de modo que la automatización dependería de importar archivos a mano. La especificación técnica recomienda un ERP nativo en la nube con API documentada:</p>
+  <table class="tbl">
+    <thead><tr><th>Opción</th><th>Perfil de cliente</th><th>Integración</th></tr></thead>
+    <tbody>
+      <tr><td>Siigo Nube</td><td>PyMEs y contadores independientes (el más extendido)</td><td>API REST para comprobantes, facturas de compra, terceros y asientos</td></tr>
+      <tr><td>Alegra</td><td>Startups y economía digital</td><td>API REST clara y estable; facturación electrónica DIAN</td></tr>
+      <tr><td>Loggro</td><td>PyMEs en crecimiento, con inventarios y varias sedes</td><td>Servicios web y conectores API</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Modelo de ingresos</h2>
+  <div class="grid2">
+    <div class="card"><h3>Iguala mensual</h3><p>Una tarifa fija que incluye el portal OCR, la actualización automática de los tableros y la junta mensual con el CFO.</p></div>
+    <div class="card"><h3>Setup y diagnóstico inicial</h3><p>Un pago único por el análisis de viabilidad y la configuración del ecosistema contable y digital de la PyME.</p></div>
+  </div>
+
+  <h2>Hoja de ruta sugerida</h2>
+  <ol class="roadmap">
+    <li><b>Mes 1–2:</b> autenticación, multi-tenant, carga de documentos y lectura de XML DIAN.</li>
+    <li><b>Mes 3–4:</b> OCR para PDF y fotos, revisión humana e integración con la API del ERP.</li>
+    <li><b>Mes 5:</b> termómetro pre-operativo con informe en PDF.</li>
+    <li><b>Mes 6–7:</b> ETL y cuatro tableros Power BI Embedded con RLS.</li>
+    <li><b>Mes 8:</b> pruebas de carga y seguridad, manuales y piloto con 3 a 5 PyMEs.</li>
+  </ol>
+</section>
+
+<!-- ================= MÓDULO A ================= -->
+<section id="ocr" class="view">
+  <h1>A · Portal de captura OCR</h1>
+  <p class="lead">Carga una factura. Los XML de factura electrónica DIAN (UBL 2.1) se leen de verdad en tu navegador. Para PDF e imágenes, la demo simula el resultado que daría el motor OCR.</p>
+  <div class="grid2">
+    <div>
+      <label id="drop" class="drop" tabindex="0">
+        <input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png,.xml" hidden>
+        <span class="drop-icon" aria-hidden="true">⇪</span>
+        <strong>Arrastra aquí una factura</strong>
+        <span>o haz clic para elegirla · PDF, JPG, PNG, XML</span>
+      </label>
+      <p class="hint">¿No tienes una a mano? <a href="muestras/factura-ejemplo.xml" download>Descarga un XML de ejemplo</a> o <button class="link" id="usarMuestra">usa la muestra directamente</button>.</p>
+      <ol id="pipeline" class="pipeline">
+        <li data-step="1">Archivo recibido en el bucket</li>
+        <li data-step="2">Extracción OCR / parsing</li>
+        <li data-step="3">Revisión humana</li>
+        <li data-step="4">Enviado al ERP</li>
+      </ol>
+    </div>
+    <form id="revision" class="card" hidden>
+      <h3>Revisa la lectura <span id="origen" class="pill"></span></h3>
+      <div class="fields">
+        <label>NIT emisor<input name="nitEmisor"></label>
+        <label>Razón social emisor<input name="emisor"></label>
+        <label>NIT receptor<input name="nitReceptor"></label>
+        <label>Fecha<input name="fecha" type="date"></label>
+        <label>Prefijo y número<input name="numero"></label>
+        <label>Subtotal<input name="subtotal" type="number" step="0.01"></label>
+        <label>IVA<input name="iva" type="number" step="0.01"></label>
+        <label>ReteFuente<input name="retefuente" type="number" step="0.01"></label>
+        <label>ReteICA<input name="reteica" type="number" step="0.01"></label>
+        <label>Total<input name="total" type="number" step="0.01"></label>
+      </div>
+      <p id="cuadre" class="cuadre"></p>
+      <div class="row">
+        <button type="submit" class="btn primary" id="btnErp">Confirmar y enviar al ERP</button>
+        <button type="button" class="btn" id="btnDescartar">Descartar</button>
+      </div>
+    </form>
+  </div>
+  <div id="erpOut" class="card" hidden>
+    <h3>Solicitud enviada al ERP (simulada)</h3>
+    <pre id="payload"></pre>
+  </div>
+  <h2>Facturas procesadas de esta empresa</h2>
+  <table class="tbl" id="tblFacturas"><thead><tr><th>Fecha</th><th>Número</th><th>Emisor</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody></tbody></table>
+</section>
+
+<!-- ================= MÓDULO B ================= -->
+<section id="viabilidad" class="view">
+  <h1>B · Termómetro pre-operativo</h1>
+  <p class="lead">Escribe los supuestos de la idea de negocio y el cálculo se actualiza al instante.</p>
+  <div class="grid-side">
+    <form id="supuestos" class="card">
+      <h3>Supuestos</h3>
+      <label>Inversión inicial (CAPEX)<input name="capex" type="number" value="60000000" step="1000000"></label>
+      <label>Costos fijos mensuales<input name="fijos" type="number" value="8500000" step="100000"></label>
+      <label>Precio de venta por unidad<input name="precio" type="number" value="18000" step="500"></label>
+      <label>Costo variable por unidad<input name="variable" type="number" value="7200" step="100"></label>
+      <label>Ventas del primer mes (unidades)<input name="ventas" type="number" value="700" step="10"></label>
+      <label>Crecimiento mensual de ventas (%)<input name="crec" type="number" value="4" step="0.5"></label>
+      <label>Tope de ventas mensuales (unidades)<input name="tope" type="number" value="1800" step="50"></label>
+      <label>Horizonte (meses)<input name="horizonte" type="number" value="36" min="12" max="60"></label>
+    </form>
+    <div>
+      <div class="kpis" id="kpisB"></div>
+      <div class="card">
+        <h3>Flujo de caja acumulado</h3>
+        <div class="legend" id="legB"></div>
+        <div class="chart" id="chartB"></div>
+      </div>
+      <div class="card">
+        <h3>Sensibilidad de la demanda</h3>
+        <table class="tbl" id="tblSens"><thead><tr><th>Escenario</th><th class="num">Utilidad mensual (mes 12)</th><th class="num">TIR anual</th><th class="num">Recuperación</th></tr></thead><tbody></tbody></table>
+      </div>
+      <button class="btn" id="btnPdf">Exportar informe ejecutivo (PDF)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MÓDULO C ================= -->
+<section id="tablero" class="view">
+  <h1>C · Tablero ejecutivo «¿Cómo voy?»</h1>
+  <p class="lead">En producción, estas vistas se incrustan desde Power BI Embedded con seguridad por fila (tenant_id). Aquí se dibujan con datos de ejemplo de la empresa seleccionada.</p>
+  <nav class="subtabs" role="tablist">
+    <button data-sub="v1" aria-selected="true">1 · Termómetro</button>
+    <button data-sub="v2">2 · Caja a 13 semanas</button>
+    <button data-sub="v3">3 · Impuestos</button>
+    <button data-sub="v4">4 · Simulador</button>
+  </nav>
+  <div class="subview active" id="v1">
+    <div class="kpis" id="kpisC"></div>
+    <div class="card"><h3>Ventas mensuales frente a la meta</h3><div class="legend" id="legV1"></div><div class="chart" id="chartV1"></div></div>
+  </div>
+  <div class="subview" id="v2">
+    <div class="card"><h3>Saldo de caja proyectado a 13 semanas</h3><p class="hint">La línea punteada marca el colchón mínimo de caja (dos semanas de costos fijos).</p><div class="chart" id="chartV2"></div></div>
+    <table class="tbl" id="tblV2"><thead><tr><th>Semana</th><th class="num">Entradas</th><th class="num">Salidas</th><th class="num">Saldo</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="subview" id="v3">
+    <div class="card"><h3>Provisión tributaria del mes</h3><table class="tbl" id="tblV3"><thead><tr><th>Concepto</th><th class="num">Base</th><th class="num">Tarifa</th><th class="num">Provisión</th><th>Vence</th></tr></thead><tbody></tbody></table>
+    <p class="hint">Tarifas de referencia simplificadas para la demo: IVA 19 %, renta 35 %, ReteFuente por compras 2,5 %, ReteICA Bogotá 9,66 ‰. No reemplazan la asesoría tributaria.</p></div>
+  </div>
+  <div class="subview" id="v4">
+    <div class="grid-side">
+      <form id="sim" class="card">
+        <h3>¿Y si…?</h3>
+        <label>Cambio en ventas <output name="oVentas">0 %</output><input type="range" name="ventas" min="-40" max="40" value="0"></label>
+        <label>Cambio en precio <output name="oPrecio">0 %</output><input type="range" name="precio" min="-20" max="20" value="0"></label>
+        <label>Cambio en costos fijos <output name="oFijos">0 %</output><input type="range" name="fijos" min="-30" max="30" value="0"></label>
+        <label>Días de cobro a clientes <output name="oDias">30</output><input type="range" name="dias" min="0" max="90" step="5" value="30"></label>
+      </form>
+      <div><div class="kpis" id="kpisSim"></div><p class="hint" id="simNota"></p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="tooltip" class="tooltip" role="status" hidden></div>
+<footer>Proyecto Luz · demo de la primera versión · datos ficticios · <a href="https://github.com/luisalbertopaezduran-maker/proyecto-luz-demo">código fuente</a></footer>
+<script src="js/app.js"></script>
+</body>
+</html>
