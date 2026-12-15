@@ -119,3 +119,9 @@ footer{text-align:center;color:var(--ink2);font-size:.8rem;padding:32px}
   body{background:#fff}
   #viabilidad::before{content:"Proyecto Luz · Informe ejecutivo de viabilidad pre-operativa";display:block;font-weight:700;font-size:1.2rem;margin-bottom:8px}
 }
+/* presupuesto */
+.budget .share{width:210px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.budget .bar{display:inline-block;width:calc(var(--w) * 1.9);height:10px;background:var(--s1);border-radius:0 4px 4px 0;margin-right:8px;vertical-align:0}
+.budget tfoot th{border-bottom:0;font-size:inherit;color:var(--ink)}
+a.btn{text-decoration:none;display:inline-block}
+@media (max-width:700px){.budget td:nth-child(2),.budget th:nth-child(2){display:none}}

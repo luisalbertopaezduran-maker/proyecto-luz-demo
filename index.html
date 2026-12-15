@@ -33,7 +33,7 @@
     </label>
   </div>
 </header>
-<div class="banner">Demostración con datos ficticios. Las empresas, cifras y facturas son de ejemplo; no hay conexión real con OCR, ERP ni Power BI.</div>
+<div class="banner">Demostración con datos ficticios. Las empresas, cifras operativas y facturas son de ejemplo (el presupuesto SENA sí es el presentado); no hay conexión real con OCR, ERP ni Power BI.</div>
 
 <main>
 <!-- ================= PROPUESTA ================= -->
@@ -45,6 +45,7 @@
       <button class="btn primary" data-goto="ocr">Probar el portal OCR</button>
       <button class="btn" data-goto="viabilidad">Simular una idea de negocio</button>
       <button class="btn" data-goto="tablero">Ver el tablero</button>
+      <a class="btn" href="#presupuesto" onclick="document.getElementById('presupuesto').scrollIntoView({behavior:'smooth'});return false;">Presupuesto $73 M</a>
     </div>
   </div>
 
@@ -92,6 +93,22 @@
     <div class="card"><h3>Iguala mensual</h3><p>Una tarifa fija que incluye el portal OCR, la actualización automática de los tableros y la junta mensual con el CFO.</p></div>
     <div class="card"><h3>Setup y diagnóstico inicial</h3><p>Un pago único por el análisis de viabilidad y la configuración del ecosistema contable y digital de la PyME.</p></div>
   </div>
+
+  <h2 id="presupuesto">Presupuesto de inversión: capital semilla Fondo Emprender SENA</h2>
+  <p>Se solicitan <strong>$73.000.000 COP</strong> en recursos condonables de la convocatoria Fondo Emprender SENA (tech-enabled services) para desarrollar el software, pagar licencias e infraestructura y cubrir el capital de trabajo inicial del equipo técnico.</p>
+  <table class="tbl budget">
+    <thead><tr><th>Rubro</th><th>Descripción</th><th class="num">Monto (COP)</th><th class="share">Participación</th></tr></thead>
+    <tbody>
+      <tr><td>Salarios del equipo técnico</td><td>Nómina inicial del desarrollador full stack y del analista de datos BI durante la puesta en marcha.</td><td class="num">$24.000.000</td><td class="share"><span class="bar" style="--w:32.9%"></span>32,9 %</td></tr>
+      <tr><td>Desarrollo de software y web</td><td>Portal web unificado, integración del motor OCR para leer facturas y arquitectura en Power BI Embedded.</td><td class="num">$22.000.000</td><td class="share"><span class="bar" style="--w:30.1%"></span>30,1 %</td></tr>
+      <tr><td>Hardware y equipos</td><td>Computadores de alta gama para desarrollo e ingeniería de datos (i7/Ryzen 7, 16–32 GB de RAM).</td><td class="num">$10.500.000</td><td class="share"><span class="bar" style="--w:14.4%"></span>14,4 %</td></tr>
+      <tr><td>Servidores y nube (12 meses)</td><td>Infraestructura AWS/Azure para hospedaje web, PostgreSQL, procesamiento OCR y consumo de API.</td><td class="num">$6.500.000</td><td class="share"><span class="bar" style="--w:8.9%"></span>8,9 %</td></tr>
+      <tr><td>Licenciamiento tecnológico</td><td>Licencias anuales de Power BI Pro/Embedded, ERP contable y certificados SSL.*</td><td class="num">$6.200.000</td><td class="share"><span class="bar" style="--w:8.5%"></span>8,5 %</td></tr>
+      <tr><td>Puesta en marcha y despliegue</td><td>Pruebas de carga y de seguridad, auditoría de datos y manuales de adopción para empresarios.</td><td class="num">$3.800.000</td><td class="share"><span class="bar" style="--w:5.2%"></span>5,2 %</td></tr>
+    </tbody>
+    <tfoot><tr><th colspan="2" class="tot">Total del capital semilla</th><th class="num">$73.000.000</th><th class="share">100 %</th></tr></tfoot>
+  </table>
+  <p class="hint">Cifras del resumen técnico presentado a la convocatoria; filas ordenadas de mayor a menor monto. * La primera versión presupuestaba la licencia de Helisa; con el cambio a un ERP en la nube, este rubro cubriría la suscripción de Siigo Nube, Alegra o Loggro.</p>
 
   <h2>Hoja de ruta sugerida</h2>
   <ol class="roadmap">

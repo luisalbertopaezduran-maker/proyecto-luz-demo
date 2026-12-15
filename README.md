@@ -10,7 +10,7 @@ Demo navegable de la **primera versión** de Proyecto Luz: una plataforma SaaS d
 
 | Módulo | Qué se puede probar |
 |---|---|
-| **Propuesta** | Problema, los cuatro pilares, arquitectura, comparación de ERP en la nube, modelo de ingresos y hoja de ruta. |
+| **Propuesta** | Problema, los cuatro pilares, arquitectura, comparación de ERP en la nube, modelo de ingresos, presupuesto de capital semilla Fondo Emprender SENA ($73.000.000 COP) y hoja de ruta. |
 | **A · Portal OCR** | Carga de facturas. Los XML de factura electrónica DIAN (UBL 2.1, también dentro de un `AttachedDocument`) **se leen de verdad**; para PDF e imágenes el OCR se simula. Incluye revisión humana con validación de cuadre y del NIT receptor, y muestra la solicitud que se enviaría al ERP. |
 | **B · Termómetro pre-operativo** | Punto de equilibrio, TIR anual, recuperación de la inversión y sensibilidad de la demanda (−30 %, −10 %, +20 %). Exporta el informe a PDF con la impresión del navegador. |
 | **C · Tablero ejecutivo** | Las cuatro vistas de la especificación: termómetro del negocio, caja a 13 semanas, provisión tributaria y simulador «¿y si…?». |
